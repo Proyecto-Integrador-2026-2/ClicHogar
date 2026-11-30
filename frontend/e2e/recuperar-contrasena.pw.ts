@@ -18,6 +18,10 @@ const GENERICO =
 const ENLACE_INVALIDO =
   'El enlace no es válido o ya expiró. Solicita uno nuevo.';
 
+// En serie: así la cuenta se registra una sola vez (si no, `beforeAll` se
+// repite con el mismo correo y la API responde 409).
+test.describe.configure({ mode: 'serial' });
+
 test.beforeAll(async ({ request }) => {
   const r = await request.post(`${API}/api/auth/register`, {
     data: { nombre: 'Cliente Recupera', email, password, rol: 'cliente' },
