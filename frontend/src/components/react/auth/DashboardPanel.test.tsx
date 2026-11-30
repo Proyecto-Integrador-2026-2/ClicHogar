@@ -99,7 +99,9 @@ describe('DashboardPanel', () => {
     expect(screen.getByText('Tareas abiertas').nextSibling?.textContent).toBe(
       '1Explorar tablero'
     );
-    expect(document.documentElement.dataset.rol).toBe('afiliado');
+    await waitFor(() =>
+      expect(document.documentElement.dataset.rol).toBe('afiliado')
+    );
   });
 
   test('si hay más tareas abiertas que el bloque contado, añade "+"', async () => {
@@ -144,7 +146,9 @@ describe('DashboardPanel', () => {
     await screen.findByText('Hola, Ana Pérez');
     expect(listar).not.toHaveBeenCalled();
     expect(screen.queryByText('Tareas abiertas')).toBeNull();
-    expect(document.documentElement.dataset.rol).toBe('cliente');
+    await waitFor(() =>
+      expect(document.documentElement.dataset.rol).toBe('cliente')
+    );
   });
 
   test('error: alerta, saludo genérico y reintento que recarga', async () => {

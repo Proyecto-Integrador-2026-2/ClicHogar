@@ -13,11 +13,13 @@ import { ofertasService } from '../services/ofertas.service';
  *   tarea (201). 403 si no es afiliado o es su propia tarea, 404 si no
  *   existe, 409 si ya se postuló y 410 si la tarea ya no acepta ofertas.
  */
-export const misOfertasController = new Elysia({ prefix: '/api/ofertas' })
-  .get('/mias', async ({ headers }) => {
+export const misOfertasController = new Elysia({ prefix: '/api/ofertas' }).get(
+  '/mias',
+  async ({ headers }) => {
     const usuario = await usuarioDesdeHeaders(headers);
     return ofertasService.listarMias(usuario);
-  });
+  }
+);
 
 export const ofertasController = new Elysia({ prefix: '/api/tareas' })
   .post(

@@ -25,8 +25,7 @@ import { hrefPerfil, MENSAJE_SIN_OFERTAS } from './OfertasRecibidas';
 
 export const MENSAJE_ERROR_MIS_OFERTAS =
   'No pudimos cargar tus ofertas. Por favor, verifica tu conexión e intenta nuevamente';
-export const MENSAJE_SIN_TAREAS_PROPIAS =
-  'Aún no has publicado ninguna tarea.';
+export const MENSAJE_SIN_TAREAS_PROPIAS = 'Aún no has publicado ninguna tarea.';
 
 /** Etiqueta de una oferta que ya se resolvió. */
 const ETIQUETA_ESTADO: Record<string, string> = {
@@ -179,9 +178,7 @@ export default function MisOfertas() {
                 className="ch-mis-ofertas__bloque"
                 aria-label="Tareas aceptadas"
               >
-                <h3 className="ch-mis-ofertas__subtitulo">
-                  Tareas aceptadas
-                </h3>
+                <h3 className="ch-mis-ofertas__subtitulo">Tareas aceptadas</h3>
                 <ul className="ch-tareas ch-tareas--grid">
                   {datos.aceptadas.map((item) => (
                     <TarjetaAceptada key={item.tarea.id} item={item} />

@@ -35,9 +35,9 @@ test('login de usuario (rol Usuario) y afiliado', async ({ page }) => {
   // Cliente: no ve el tablero ni la disponibilidad, y tampoco los módulos
   // futuros (chat y calificaciones).
   await expect(page.locator('html')).toHaveAttribute('data-rol', 'cliente');
-  await expect(
-    page.getByRole('link', { name: /Explorar tareas/ })
-  ).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /Explorar tareas/ })).toHaveCount(
+    0
+  );
   await expect(
     page.getByRole('link', { name: /Mi disponibilidad/ })
   ).toHaveCount(0);

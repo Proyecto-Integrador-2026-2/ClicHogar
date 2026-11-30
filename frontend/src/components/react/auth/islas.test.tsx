@@ -13,9 +13,14 @@ import DashboardIsla from './DashboardIsla';
 import DetalleTareaIsla from './DetalleTareaIsla';
 import DisponibilidadIsla from './DisponibilidadIsla';
 import LoginIsla from './LoginIsla';
+import MisOfertasIsla from './MisOfertasIsla';
 import MisSolicitudesIsla from './MisSolicitudesIsla';
 import PerfilIsla from './PerfilIsla';
 import PerfilPublicoIsla from './PerfilPublicoIsla';
+import {
+  OlvideContrasenaIsla,
+  RestablecerContrasenaIsla,
+} from './RecuperacionIslas';
 import RegisterIsla from './RegisterIsla';
 import TableroIsla from './TableroIsla';
 import TareaIsla from './TareaIsla';
@@ -41,6 +46,9 @@ describe('islas', () => {
     DetalleTareaIsla,
     DisponibilidadIsla,
     LoginIsla,
+    MisOfertasIsla,
+    OlvideContrasenaIsla,
+    RestablecerContrasenaIsla,
     MisSolicitudesIsla,
     PerfilIsla,
     PerfilPublicoIsla,

@@ -13,6 +13,21 @@ export function requireEnv(name: string): string {
   return value;
 }
 
+/**
+ * Frontend al que apuntan los enlaces de los correos, sin slash final. Sin
+ * configurar: Vercel en producción, Astro en local.
+ */
+export function urlFrontend(
+  configurada: string | undefined,
+  nodeEnv: string | undefined
+): string {
+  const porDefecto =
+    nodeEnv === 'production'
+      ? 'https://clichogar.vercel.app'
+      : 'http://localhost:4321';
+  return (configurada ?? porDefecto).replace(/\/$/, '');
+}
+
 export const env = {
   NODE_ENV: process.env.NODE_ENV ?? 'development',
   PORT: Number(process.env.PORT ?? 3000),
@@ -20,14 +35,8 @@ export const env = {
   // Origen permitido en producción (p. ej. https://clichogar.vercel.app).
   // En desarrollo se acepta cualquier http://localhost:<puerto>.
   CORS_ORIGIN: process.env.CORS_ORIGIN ?? '',
-  // Frontend al que apuntan los enlaces de los correos (recuperación de
-  // contraseña). Sin configurar: Vercel en producción, Astro en local.
-  FRONTEND_URL: (
-    process.env.FRONTEND_URL ??
-    (process.env.NODE_ENV === 'production'
-      ? 'https://clichogar.vercel.app'
-      : 'http://localhost:4321')
-  ).replace(/\/$/, ''),
+  // Enlaces de los correos de recuperación de contraseña.
+  FRONTEND_URL: urlFrontend(process.env.FRONTEND_URL, process.env.NODE_ENV),
   // Envío de correo con Resend (https://resend.com). Sin RESEND_API_KEY el
   // correo no se envía: el mensaje queda en la consola del servidor.
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? '',

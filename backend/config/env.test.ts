@@ -48,4 +48,26 @@ describe('config/env', () => {
     expect(dev.env.SESSION_TTL_SECONDS).toBe(604800);
     expect(dev.isProduction).toBe(false);
   });
+
+  test('urlFrontend usa el valor por defecto según el entorno', async () => {
+    process.env.DATABASE_URL = 'postgres://test';
+    const { urlFrontend } = await import('./env');
+    // Given: sin FRONTEND_URL configurada
+    // When: se resuelve en producción y en desarrollo
+    // Then: apunta a Vercel o al Astro local
+    expect(urlFrontend(undefined, 'production')).toBe(
+      'https://clichogar.vercel.app'
+    );
+    expect(urlFrontend(undefined, 'development')).toBe('http://localhost:4321');
+  });
+
+  test('urlFrontend respeta el valor configurado sin slash final', async () => {
+    process.env.DATABASE_URL = 'postgres://test';
+    const { urlFrontend } = await import('./env');
+    // Given: una FRONTEND_URL con slash final
+    // When: se resuelve
+    const url = urlFrontend('https://otro.example/', 'production');
+    // Then: se usa sin el slash
+    expect(url).toBe('https://otro.example');
+  });
 });

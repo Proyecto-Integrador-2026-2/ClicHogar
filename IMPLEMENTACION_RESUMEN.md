@@ -13,7 +13,8 @@
 4. **Pruebas**: 376 unitarias + 18 E2E = todas verdes.
 
 ### Verificación
+
 - `npx tsc --noEmit`: OK
-- `bun run lint`: OK  
+- `bun run lint`: OK
 - `bun test`: 376 pass, 0 fail
 - E2E: 18 passed, 0 fail

@@ -2,15 +2,25 @@
  * Pruebas de ModalZona: portal, mapa, punto por teclado, círculo con
  * debounce, validación del radio, envío y cierre.
  */
-import { afterEach, describe, expect, mock, test } from 'bun:test';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, mock, spyOn, test } from 'bun:test';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import type { Map as LeafletMap, Marker } from 'leaflet';
 import React from 'react';
 import type { FiltroZona } from '../../../lib/zona';
 import ModalZona from './ModalZona';
 
 afterEach(cleanup);
 
-async function abrir(extra: Partial<React.ComponentProps<typeof ModalZona>> = {}) {
+async function abrir(
+  extra: Partial<React.ComponentProps<typeof ModalZona>> = {}
+) {
   const onBuscar = mock<(filtro: FiltroZona) => void>(() => {});
   const onCerrar = mock(() => {});
   const resultado = render(
@@ -78,7 +88,8 @@ describe('ModalZona', () => {
     await screen.findByText(/Punto:/);
     // Then: tras la espera aparece el círculo
     await waitFor(
-      () => expect(mapa.querySelector('.leaflet-overlay-pane path')).not.toBeNull(),
+      () =>
+        expect(mapa.querySelector('.leaflet-overlay-pane path')).not.toBeNull(),
       { timeout: 2500 }
     );
     // When: cambia el radio
@@ -88,7 +99,8 @@ describe('ModalZona', () => {
     // Then: el marcador sigue y el círculo se redibuja
     expect(mapa.querySelector('.leaflet-marker-icon')).not.toBeNull();
     await waitFor(
-      () => expect(mapa.querySelector('.leaflet-overlay-pane path')).not.toBeNull(),
+      () =>
+        expect(mapa.querySelector('.leaflet-overlay-pane path')).not.toBeNull(),
       { timeout: 2500 }
     );
   });
@@ -99,7 +111,9 @@ describe('ModalZona', () => {
     fireEvent.keyDown(mapa, { key: 'Enter' });
     await screen.findByText(/Punto:/);
     // When: se envía
-    fireEvent.click(screen.getByRole('button', { name: 'Buscar en esta zona' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Buscar en esta zona' })
+    );
     // Then: se usa el valor por defecto
     expect(onBuscar).toHaveBeenCalledTimes(1);
     expect(onBuscar.mock.calls[0]![0]).toMatchObject({ radio: 2 });
@@ -114,7 +128,9 @@ describe('ModalZona', () => {
       target: { value: '101' },
     });
     // When: se envía
-    fireEvent.click(screen.getByRole('button', { name: 'Buscar en esta zona' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Buscar en esta zona' })
+    );
     // Then: alerta y sin llamada
     expect((await screen.findByRole('alert')).textContent).toContain(
       'entre 1 y 100'
@@ -130,10 +146,13 @@ describe('ModalZona', () => {
     // Then: el punto y el radio se muestran
     expect(screen.getByText(/Punto: 6\.20000, -75\.50000/)).toBeTruthy();
     expect(
-      (screen.getByLabelText('Radio de búsqueda (km)') as HTMLInputElement).value
+      (screen.getByLabelText('Radio de búsqueda (km)') as HTMLInputElement)
+        .value
     ).toBe('7');
     // When: se envía sin cambios
-    fireEvent.click(screen.getByRole('button', { name: 'Buscar en esta zona' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Buscar en esta zona' })
+    );
     // Then: conserva los valores
     expect(onBuscar).toHaveBeenCalledWith({ lat: 6.2, lng: -75.5, radio: 7 });
   });
@@ -149,6 +168,51 @@ describe('ModalZona', () => {
     fireEvent.click(document.querySelector('.ch-modal--zona') as Element);
     // Then: vuelve a cerrar
     expect(onCerrar).toHaveBeenCalledTimes(2);
+  });
+
+  test('clic en el mapa y arrastrar el marcador mueven el punto', async () => {
+    // Given: el diálogo abierto, capturando el mapa y el marcador de Leaflet
+    const L = (await import('leaflet')).default;
+    const crearMapa = L.map;
+    const crearMarcador = L.marker;
+    const mapas: LeafletMap[] = [];
+    const marcadores: Marker[] = [];
+    const espiaMapa = spyOn(L, 'map').mockImplementation((...args) => {
+      const mapa = crearMapa(...args);
+      mapas.push(mapa);
+      return mapa;
+    });
+    const espiaMarcador = spyOn(L, 'marker').mockImplementation((...args) => {
+      const marcador = crearMarcador(...args);
+      marcadores.push(marcador);
+      return marcador;
+    });
+    try {
+      await abrir();
+      // When: se hace clic en el mapa
+      act(() => {
+        mapas[0]!.fire('click', { latlng: L.latLng(6.25, -75.58) });
+      });
+      // Then: aparece el punto
+      await screen.findByText(/Punto: 6\.25000, -75\.58000/);
+      // When: se hace clic en otro lugar
+      act(() => {
+        mapas[0]!.fire('click', { latlng: L.latLng(6.27, -75.56) });
+      });
+      // Then: el mismo marcador se mueve, sin crear otro
+      await screen.findByText(/Punto: 6\.27000, -75\.56000/);
+      expect(marcadores).toHaveLength(1);
+      // When: se arrastra el marcador
+      act(() => {
+        marcadores[0]!.setLatLng([6.3, -75.6]);
+        marcadores[0]!.fire('dragend');
+      });
+      // Then: el punto sigue al marcador
+      await screen.findByText(/Punto: 6\.30000, -75\.60000/);
+    } finally {
+      espiaMapa.mockRestore();
+      espiaMarcador.mockRestore();
+    }
   });
 
   test('al desmontar limpia el mapa y restaura el scroll', async () => {

@@ -61,6 +61,24 @@ describe('leerFiltroZona', () => {
     expect(leerFiltroZona('?lat=6.2&lng=-75.5&radio=0')).toBeNull();
   });
 
+  test('si el query no se puede interpretar no hay filtro', () => {
+    // Given: un navegador cuyo URLSearchParams lanza
+    const original = globalThis.URLSearchParams;
+    globalThis.URLSearchParams = class {
+      constructor() {
+        throw new Error('query ilegible');
+      }
+    } as unknown as typeof URLSearchParams;
+    try {
+      // When: se intenta leer un query que sería válido
+      const filtro = leerFiltroZona('?lat=6.2&lng=-75.5&radio=5');
+      // Then: devuelve null en vez de propagar el error
+      expect(filtro).toBeNull();
+    } finally {
+      globalThis.URLSearchParams = original;
+    }
+  });
+
   test('ignora parámetros extra', () => {
     expect(leerFiltroZona('?lat=6.2&lng=-75.5&radio=5&otro=1')).toEqual({
       lat: 6.2,
@@ -85,7 +103,10 @@ describe('queryZona', () => {
 describe('distanciaKm', () => {
   test('el mismo punto da 0', () => {
     expect(
-      distanciaKm({ lat: 6.2442, lng: -75.5812 }, { lat: 6.2442, lng: -75.5812 })
+      distanciaKm(
+        { lat: 6.2442, lng: -75.5812 },
+        { lat: 6.2442, lng: -75.5812 }
+      )
     ).toBe(0);
   });
 

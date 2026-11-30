@@ -144,7 +144,9 @@ test('búsqueda por zona: el punto, el radio y "Ver todas" filtran el tablero', 
   const mapa = dialogo.getByRole('region', {
     name: 'Mapa para elegir la zona de búsqueda',
   });
-  await expect(dialogo.locator('.ch-modal__mapa.leaflet-container')).toBeVisible();
+  await expect(
+    dialogo.locator('.ch-modal__mapa.leaflet-container')
+  ).toBeVisible();
   await mapa.focus();
   await mapa.press('Enter');
   await expect(dialogo.getByText(/Punto:/)).toBeVisible();

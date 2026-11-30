@@ -341,4 +341,23 @@ describe('apiUrl', () => {
     // Then: es la configurada
     expect(apiUrl()).toBe('https://api.ejemplo.com');
   });
+
+  test('sin PUBLIC_API_URL usa localhost solo en desarrollo', () => {
+    const devOriginal = process.env.DEV;
+    // Given: sin PUBLIC_API_URL
+    delete process.env.PUBLIC_API_URL;
+    try {
+      // When: se resuelve en desarrollo y fuera de él
+      process.env.DEV = '1';
+      const enDesarrollo = apiUrl();
+      delete process.env.DEV;
+      const fuera = apiUrl();
+      // Then: localhost en desarrollo y vacío fuera
+      expect(enDesarrollo).toBe('http://localhost:3000');
+      expect(fuera).toBe('');
+    } finally {
+      if (devOriginal === undefined) delete process.env.DEV;
+      else process.env.DEV = devOriginal;
+    }
+  });
 });
