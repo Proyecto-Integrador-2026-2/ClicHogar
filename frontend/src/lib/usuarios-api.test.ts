@@ -13,6 +13,7 @@ import {
   asignarTarea,
   finalizarTarea,
   ErrorSinPermisoOfertas,
+  listarMisOfertas,
   listarMisTareas,
   listarOfertasRecibidas,
   obtenerDisponibilidadDe,
@@ -69,6 +70,52 @@ afterEach(() => {
 
 const SIN_URL = 'Falta PUBLIC_API_URL';
 const SIN_RED = 'No hay conexión con el servidor';
+
+describe('listarMisOfertas', () => {
+  test('pide "Mis ofertas" con el token y devuelve los dos bloques', async () => {
+    // Given: un backend que responde con los bloques vacíos
+    simular(json({ aceptadas: [], creadas: [] }));
+    // When: se listan mis ofertas
+    const mias = await listarMisOfertas('t');
+    // Then: llama a /api/ofertas/mias autenticado
+    expect(mias).toEqual({ aceptadas: [], creadas: [] });
+    expect(ultima?.url).toBe('http://api.test/api/ofertas/mias');
+    expect(ultima?.init?.headers).toMatchObject({
+      Authorization: 'Bearer t',
+    });
+  });
+
+  test('un 401 se traduce a sesión expirada', async () => {
+    // Given: un backend que responde 401
+    simular(json({}, 401));
+    // When: se listan mis ofertas
+    // Then: falla con ErrorSesionExpirada
+    await expect(listarMisOfertas('t')).rejects.toBeInstanceOf(
+      ErrorSesionExpirada
+    );
+  });
+});
+
+describe('URL del backend por defecto', () => {
+  test('sin PUBLIC_API_URL usa localhost solo en desarrollo', () => {
+    const devOriginal = process.env.DEV;
+    // Given: sin PUBLIC_API_URL
+    delete process.env.PUBLIC_API_URL;
+    try {
+      // When: se arma una URL pública en desarrollo y fuera de él
+      process.env.DEV = '1';
+      const enDesarrollo = urlPublica('/a.jpg');
+      delete process.env.DEV;
+      const fuera = urlPublica('/a.jpg');
+      // Then: antepone localhost solo en desarrollo
+      expect(enDesarrollo).toBe('http://localhost:3000/a.jpg');
+      expect(fuera).toBe('/a.jpg');
+    } finally {
+      if (devOriginal === undefined) delete process.env.DEV;
+      else process.env.DEV = devOriginal;
+    }
+  });
+});
 
 describe('normalizarRolParaBackend', () => {
   test('Afiliado -> afiliado; cualquier otro -> cliente', () => {

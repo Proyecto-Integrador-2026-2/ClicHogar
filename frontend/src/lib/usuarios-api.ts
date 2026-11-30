@@ -592,10 +592,7 @@ export type OfertaRecibidaApi = {
 };
 
 /** Tarea resumida que acompaña a una oferta en "Mis ofertas". */
-export type TareaResumenOfertaApi = Omit<
-  TareaTablero,
-  'latitud' | 'longitud'
->;
+export type TareaResumenOfertaApi = Omit<TareaTablero, 'latitud' | 'longitud'>;
 
 /** Tarea que el afiliado tiene aceptada, con la oferta aceptada. */
 export type OfertaAceptadaApi = {

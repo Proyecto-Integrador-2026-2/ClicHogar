@@ -14,9 +14,7 @@ import {
 import React from 'react';
 import { resetSesion, simularNavegacion } from '../../../../test-setup';
 import * as api from '../../../lib/usuarios-api';
-import MisOfertas, {
-  MENSAJE_SIN_TAREAS_PROPIAS,
-} from './MisOfertas';
+import MisOfertas, { MENSAJE_SIN_TAREAS_PROPIAS } from './MisOfertas';
 
 const tareaResumen = (
   id: string,
@@ -100,9 +98,7 @@ describe('MisOfertas', () => {
     expect(within(aceptadas).getByText('Cliente: Ana')).toBeTruthy();
     expect(within(aceptadas).getByText('Asignada')).toBeTruthy();
     expect(
-      within(aceptadas)
-        .getByRole('link', { name: 'Ver' })
-        .getAttribute('href')
+      within(aceptadas).getByRole('link', { name: 'Ver' }).getAttribute('href')
     ).toBe('/tareas/detalle?id=t-1');
   });
 
@@ -168,9 +164,7 @@ describe('MisOfertas', () => {
       })
     ).toBeTruthy();
     expect(within(publicadas).getByText('Sin calificaciones')).toBeTruthy();
-    expect(
-      within(publicadas).getByText('“Propuesta de o-1”')
-    ).toBeTruthy();
+    expect(within(publicadas).getByText('“Propuesta de o-1”')).toBeTruthy();
     expect(within(publicadas).getByText('No seleccionado')).toBeTruthy();
     // Then: la foto y el nombre llevan al perfil público del afiliado
     expect(
@@ -199,9 +193,9 @@ describe('MisOfertas', () => {
     // Then: aparece el estado vacío con el enlace para publicar
     expect(await screen.findByText(MENSAJE_SIN_TAREAS_PROPIAS)).toBeTruthy();
     expect(
-      screen.getByRole('link', { name: 'Publicar una tarea' }).getAttribute(
-        'href'
-      )
+      screen
+        .getByRole('link', { name: 'Publicar una tarea' })
+        .getAttribute('href')
     ).toBe('/tareas/nueva');
   });
 

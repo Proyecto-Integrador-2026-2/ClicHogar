@@ -8,7 +8,11 @@ import { ESTADO_INICIAL_TAREA } from '../../tareas/categorias';
 import { tareasRepository } from '../../tareas/repositories/tareas.repository';
 import type { Usuario } from '../../usuarios/entities/usuario.entity';
 import { redondearPromedio } from '../../calificaciones/redondeo';
-import type { Oferta, OfertaRecibida, MisOfertas } from '../entities/oferta.entity';
+import type {
+  Oferta,
+  OfertaRecibida,
+  MisOfertas,
+} from '../entities/oferta.entity';
 import { ofertasRepository } from '../repositories/ofertas.repository';
 
 export const MENSAJE_YA_POSTULADO = 'Ya te has postulado a esta tarea.';

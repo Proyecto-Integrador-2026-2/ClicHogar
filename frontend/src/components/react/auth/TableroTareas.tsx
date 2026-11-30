@@ -112,7 +112,11 @@ export default function TableroTareas() {
    * filtro nuevo); si no, la añade al final. Un 401 va a /login.
    */
   const cargarPagina = useCallback(
-    async (siguiente: number, filtroActual: FiltroZona | null, reemplazar: boolean) => {
+    async (
+      siguiente: number,
+      filtroActual: FiltroZona | null,
+      reemplazar: boolean
+    ) => {
       const id = ++peticionRef.current;
       setError(false);
       if (reemplazar) setCargandoInicial(true);
@@ -284,10 +288,7 @@ export default function TableroTareas() {
     return (
       <div className="ch-auth">
         <div className="ch-card">
-          <AlertaConReintento
-            mensaje={errorPerfil}
-            onReintentar={reintentar}
-          />
+          <AlertaConReintento mensaje={errorPerfil} onReintentar={reintentar} />
         </div>
       </div>
     );

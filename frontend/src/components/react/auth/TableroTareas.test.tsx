@@ -104,7 +104,9 @@ describe('TableroTareas (US-008)', () => {
     expect(screen.getByText(/Barrio 2/)).toBeTruthy();
     expect(screen.getAllByText(/mar|15/i).length).toBeGreaterThan(0);
     expect(urls[0]).toContain('/api/tareas?pagina=1&limite=12');
-    expect(screen.getByRole('button', { name: 'Buscar por zona' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Buscar por zona' })
+    ).toBeTruthy();
     expect(
       (screen.getByRole('button', { name: 'Ver todas' }) as HTMLButtonElement)
         .disabled
@@ -203,9 +205,13 @@ describe('TableroTareas (US-008)', () => {
     // When: abre el tablero
     render(<TableroTareas />);
     // Then: aviso de exclusividad, sin filtro ni peticiones de tareas
-    expect(await screen.findByText(new RegExp(MENSAJE_SOLO_AFILIADOS))).toBeTruthy();
+    expect(
+      await screen.findByText(new RegExp(MENSAJE_SOLO_AFILIADOS))
+    ).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Volver al inicio' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Buscar por zona' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Buscar por zona' })
+    ).toBeNull();
     expect(urls).toHaveLength(0);
   });
 
@@ -239,9 +245,7 @@ describe('TableroTareas (US-008)', () => {
     // Given: una URL con filtro válido
     nav.restaurar();
     nav = simularNavegacion('?lat=6.2&lng=-75.5&radio=5');
-    respuestas = [
-      json(pagina([tarea(1, { latitud: 6.21, longitud: -75.5 })])),
-    ];
+    respuestas = [json(pagina([tarea(1, { latitud: 6.21, longitud: -75.5 })]))];
     // When: se abre el tablero
     render(<TableroTareas />);
     // Then: la primera petición lleva el filtro y se muestra la banda
@@ -299,7 +303,9 @@ describe('TableroTareas (US-008)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
     // Then: se cierra sin tocar el filtro
     await waitFor(() =>
-      expect(screen.queryByRole('dialog', { name: 'Buscar por zona' })).toBeNull()
+      expect(
+        screen.queryByRole('dialog', { name: 'Buscar por zona' })
+      ).toBeNull()
     );
   });
 
@@ -326,6 +332,90 @@ describe('TableroTareas (US-008)', () => {
     fireEvent.click(titulo);
     // Then: navega al detalle de esa tarea
     expect(nav.destino()).toBe('/tareas/detalle?id=t-1');
+  });
+});
+
+describe('TableroTareas: filtro por zona y navegación', () => {
+  test('buscar en el diálogo aplica el filtro y recarga', async () => {
+    // Given: un tablero cargado con el diálogo de zona abierto
+    respuestas = [json(pagina([tarea(1)])), json(pagina([tarea(2)]))];
+    render(<TableroTareas />);
+    await screen.findByText('Tarea 1');
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar por zona' }));
+    const mapa = await screen.findByRole('region', {
+      name: 'Mapa para elegir la zona de búsqueda',
+    });
+    await waitFor(() =>
+      expect(mapa.classList.contains('leaflet-container')).toBe(true)
+    );
+    // When: se elige un punto y se busca
+    fireEvent.keyDown(mapa, { key: 'Enter' });
+    await screen.findByText(/Punto:/);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Buscar en esta zona' })
+    );
+    // Then: se cierra el diálogo y se piden las tareas de esa zona
+    await screen.findByText('Tarea 2');
+    expect(
+      screen.queryByRole('dialog', { name: 'Buscar por zona' })
+    ).toBeNull();
+    expect(urls[1]).toContain('lat=');
+    expect(urls[1]).toContain('radio=2');
+  });
+
+  test('atrás/adelante del navegador vuelve a leer el filtro de la URL', async () => {
+    // Given: un tablero cargado sin filtro
+    respuestas = [json(pagina([tarea(1)])), json(pagina([tarea(2)]))];
+    render(<TableroTareas />);
+    await screen.findByText('Tarea 1');
+    // El listener se vuelve a registrar en un efecto posterior al pintado.
+    await act(() => new Promise<void>((r) => setTimeout(r, 0)));
+    // When: el historial cambia la URL a una con filtro
+    (window.location as unknown as { search: string }).search =
+      '?lat=6.2&lng=-75.5&radio=3';
+    act(() => {
+      window.dispatchEvent(new Event('popstate'));
+    });
+    // Then: recarga con los parámetros de la URL
+    await screen.findByText('Tarea 2');
+    expect(urls[1]).toContain('lat=6.2');
+    expect(urls[1]).toContain('radio=3');
+  });
+
+  test('un cliente no recarga tareas al navegar por el historial', async () => {
+    // Given: un cliente, que no puede ver el tablero
+    (
+      api.obtenerPerfil as unknown as ReturnType<typeof spyOn>
+    ).mockResolvedValue(CLIENTE);
+    render(<TableroTareas />);
+    await screen.findByText(new RegExp(MENSAJE_SOLO_AFILIADOS));
+    await act(() => new Promise<void>((r) => setTimeout(r, 0)));
+    // When: se dispara popstate
+    act(() => {
+      window.dispatchEvent(new Event('popstate'));
+    });
+    // Then: no se pide ninguna tarea
+    expect(urls).toHaveLength(0);
+  });
+
+  test('si no se puede leer la URL, carga sin filtro', async () => {
+    // Given: una página cuya URL lanza al leerla
+    nav.restaurar();
+    Object.defineProperty(window, 'location', {
+      configurable: true,
+      value: {
+        pathname: '/tareas',
+        get search(): string {
+          throw new Error('sin acceso');
+        },
+      },
+    });
+    respuestas = [json(pagina([tarea(1)]))];
+    // When: se abre el tablero
+    render(<TableroTareas />);
+    // Then: muestra las tareas sin parámetros de zona
+    await screen.findByText('Tarea 1');
+    expect(urls[0]).not.toContain('lat=');
   });
 });
 

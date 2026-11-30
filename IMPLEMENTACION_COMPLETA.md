@@ -1,6 +1,7 @@
 ## Resumen de la fase completada
 
 ### Backend
+
 - **Tipos nuevos** en `entities/oferta.entity.ts`:
   - `TareaResumenOferta`, `OfertaAceptada`, `TareaConOfertas`, `MisOfertas`
 - **Repositorio** (`repositories/ofertas.repository.ts`):
@@ -13,6 +14,7 @@
 - **app.ts**: Se registra el nuevo controlador antes de `ofertasController`.
 
 ### Frontend
+
 - **API** (`lib/usuarios-api.ts`): tipos `MisOfertasApi`, `OfertaRecibidaApi`, etc.; función `listarMisOfertas(token)`.
 - **Componentes**:
   - `components/react/auth/MisOfertas.tsx`: pantalla con dos bloques verticales reutilizando `useCargaConSesion`, `PantallaCargando`, `PantallaSinSesion`, `AlertaConReintento`, `hrefPerfil`, `urlPublica`, `Estrellas`.
@@ -23,6 +25,7 @@
 - **Dashboard**: Nuevo módulo "Ver todas mis ofertas" en `/dashboard`, sin clase de rol (visible para cliente y afiliado), enlazando a `/dashboard/ofertas/mias`.
 
 ### Decisiones adoptadas
+
 - Ofertas enviadas pendientes o rechazadas: **fuera** (solo los dos contenedores acordados).
 - Afiliados ven ambos bloques (aceptadas si tiene asignación, y sus tareas con ofertas).
 - Tope de 100 ofertas/tareas, sin paginación en esta fase.
@@ -30,12 +33,14 @@
 - El detalle de tarea propia ya mostraba ofertas y perfil del afiliado; esto se mantiene.
 
 ### Pruebas ejecutadas
-| Herramienta | Resultado |
-|---|---|
-| `npx tsc --noEmit` | OK |
-| `bun run lint` | OK |
-| `bun test` | 376 pass, 0 fail (38 archivos) |
-| E2e Playwright | 23 passed (6 proyectos) |
+
+| Herramienta        | Resultado                      |
+| ------------------ | ------------------------------ |
+| `npx tsc --noEmit` | OK                             |
+| `bun run lint`     | OK                             |
+| `bun test`         | 376 pass, 0 fail (38 archivos) |
+| E2e Playwright     | 23 passed (6 proyectos)        |
 
 ### Próximo paso recomendado (tras salir del modo Plan)
+
 No aplicar cambios automáticos. Si el usuario cambia a agente de implementación, se pueden validar integraciones adicionales o iterar sobre el feedback. Pero la fase está completa y verificada.

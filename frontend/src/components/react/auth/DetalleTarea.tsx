@@ -279,10 +279,7 @@ export default function DetalleTarea() {
   return (
     <div className="ch-auth">
       <div className="ch-detalle">
-        <a
-          className="ch-btn ch-btn--ghost ch-detalle__volver"
-          href={volverA}
-        >
+        <a className="ch-btn ch-btn--ghost ch-detalle__volver" href={volverA}>
           {textoVolver}
         </a>
 

@@ -24,6 +24,11 @@ jobs:
 
       - name: 2. Instalar el motor Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          # Versión fija: las versiones de Bun cuentan distinto las líneas en
+          # `lcov.info`, así que sin esto la cobertura que ve SonarCloud no
+          # coincide con la local. Al subirla, revisar la cobertura.
+          bun-version: 1.4.2
 
       - name: 3. Instalar herramientas del Frontend y Backend
         # El símbolo '|' permite escribir varios comandos de terminal en distintas líneas

@@ -369,9 +369,7 @@ describe('DetalleTarea', () => {
     const { container } = render(<DetalleTarea />);
     await screen.findByRole('heading', { name: 'Arreglar grifo' });
     // Then: la información ocupa el ancho y no se inventa un mapa
-    expect(
-      screen.queryByRole('region', { name: 'Ubicación' })
-    ).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Ubicación' })).toBeNull();
     expect(container.querySelector('.ch-map__canvas')).toBeNull();
     expect(
       container.querySelector('.ch-detalle__grid--sin-mapa')

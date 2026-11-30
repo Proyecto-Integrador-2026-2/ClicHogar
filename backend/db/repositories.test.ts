@@ -861,3 +861,118 @@ describe('tareasRepository.finalizar (US-014)', () => {
     ).toEqual({ tipo: 'no-asignada' });
   });
 });
+
+describe('ofertasRepository: "Mis ofertas"', () => {
+  const FILA_RESUMEN = {
+    id: 't1',
+    usuario_id: 'u1',
+    titulo: 'Arreglar grifo',
+    descripcion: 'Gotea',
+    categoria: 'Plomería',
+    estado: 'asignada',
+    ubicacion: 'Envigado',
+    creado_en: FECHA,
+    autor_nombre: 'Ana',
+  };
+  const RESUMEN = {
+    id: 't1',
+    titulo: 'Arreglar grifo',
+    descripcion: 'Gotea',
+    categoria: 'Plomería',
+    estado: 'asignada',
+    ubicacion: 'Envigado',
+    creadoEn: FECHA,
+    autorId: 'u1',
+    autorNombre: 'Ana',
+  };
+  const FILA_OFERTA = {
+    oferta_id: 'o1',
+    oferta_mensaje: 'Puedo hoy',
+    oferta_estado: 'pendiente',
+    oferta_creado_en: FECHA,
+    afiliado_id: 'a1',
+    afiliado_nombre: 'Luis',
+    afiliado_foto_url: null,
+    afiliado_descripcion: 'Plomero',
+    afiliado_ubicacion: 'Belén',
+    promedio: 4.5,
+    total_calificaciones: 2,
+  };
+
+  test('listarAceptadas mapea la tarea y la oferta aceptada del usuario', async () => {
+    // Given: una tarea asignada al usuario con su oferta aceptada
+    respuestas = [
+      [{ ...FILA_RESUMEN, ...FILA_OFERTA, oferta_estado: 'aceptada' }],
+    ];
+    // When: se listan las aceptadas
+    const aceptadas = await ofertasRepository.listarAceptadas('a1');
+    // Then: llegan con la tarea resumida y el usuario como parámetro
+    expect(aceptadas).toEqual([
+      {
+        tarea: RESUMEN,
+        oferta: {
+          id: 'o1',
+          tareaId: 't1',
+          afiliadoId: 'a1',
+          mensaje: 'Puedo hoy',
+          estado: 'aceptada',
+          creadoEn: FECHA,
+        },
+      },
+    ] as never);
+    expect(llamadas[0]?.valores).toEqual(['a1', 'a1']);
+  });
+
+  test('listarCreadas agrupa las ofertas por tarea', async () => {
+    // Given: una tarea con dos ofertas y otra sin ninguna
+    respuestas = [
+      [
+        { ...FILA_RESUMEN, ...FILA_OFERTA },
+        { ...FILA_RESUMEN, ...FILA_OFERTA, oferta_id: 'o2' },
+        {
+          ...FILA_RESUMEN,
+          ...FILA_OFERTA,
+          id: 't2',
+          oferta_id: null,
+          afiliado_id: null,
+        },
+      ],
+    ];
+    // When: se listan las tareas creadas
+    const creadas = await ofertasRepository.listarCreadas('u1');
+    // Then: cada tarea aparece una vez, con sus ofertas y la reputación
+    expect(creadas.map((c) => c.tarea.id)).toEqual(['t1', 't2']);
+    expect(creadas[0]?.ofertas.map((o) => o.id)).toEqual(['o1', 'o2']);
+    expect(creadas[0]?.ofertas[0]?.afiliado).toEqual({
+      id: 'a1',
+      nombre: 'Luis',
+      fotoUrl: null,
+      descripcion: 'Plomero',
+      ubicacion: 'Belén',
+      promedio: 4.5,
+      totalCalificaciones: 2,
+    });
+    expect(creadas[1]?.ofertas).toEqual([]);
+  });
+
+  test('listarCreadas usa valores de respaldo si la fila trae nulos', async () => {
+    // Given: una oferta sin estado, fecha ni nombre del afiliado
+    respuestas = [
+      [
+        {
+          ...FILA_RESUMEN,
+          ...FILA_OFERTA,
+          oferta_estado: null,
+          oferta_creado_en: null,
+          afiliado_nombre: null,
+        },
+      ],
+    ];
+    // When: se listan las tareas creadas
+    const [creada] = await ofertasRepository.listarCreadas('u1');
+    // Then: se completan con vacío y la fecha de la tarea
+    expect(creada?.ofertas[0]?.estado).toBe('');
+    expect(creada?.ofertas[0]?.creadoEn).toBe(FECHA);
+    expect(creada?.ofertas[0]?.afiliado.nombre).toBe('');
+  });
+});

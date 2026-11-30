@@ -78,13 +78,10 @@ test.beforeAll(async ({ request }) => {
   });
   expect(oferta.status()).toBe(201);
 
-  const asignada = await request.post(
-    `${API}/api/tareas/${tareaId}/asignar`,
-    {
-      headers: { Authorization: `Bearer ${cliente.token}` },
-      data: { ofertaId: ((await oferta.json()) as { id: string }).id },
-    }
-  );
+  const asignada = await request.post(`${API}/api/tareas/${tareaId}/asignar`, {
+    headers: { Authorization: `Bearer ${cliente.token}` },
+    data: { ofertaId: ((await oferta.json()) as { id: string }).id },
+  });
   expect(asignada.status()).toBe(200);
 });
 
@@ -106,9 +103,10 @@ test('el afiliado elegido ve "Tareas aceptadas" con el detalle', async ({
   const aceptadas = page.getByRole('region', { name: 'Tareas aceptadas' });
   await expect(aceptadas.getByText(titulo)).toBeVisible();
   await expect(aceptadas.getByText('Cliente: Cliente Ofertas')).toBeVisible();
-  await expect(
-    aceptadas.getByRole('link', { name: 'Ver' })
-  ).toHaveAttribute('href', `/tareas/detalle?id=${tareaId}`);
+  await expect(aceptadas.getByRole('link', { name: 'Ver' })).toHaveAttribute(
+    'href',
+    `/tareas/detalle?id=${tareaId}`
+  );
 });
 
 test('un afiliado sin tareas aceptadas no ve el bloque superior', async ({

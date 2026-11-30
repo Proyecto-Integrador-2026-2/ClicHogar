@@ -141,7 +141,9 @@ test('sin coordenadas no hay mapa y la descripción ocupa el espacio', async ({
   await expect(
     page.getByRole('heading', { name: `US009 ${marca} sin ubicación` })
   ).toBeVisible();
-  await expect(page.getByText('Tarea sin latitud ni longitud para el detalle.')).toBeVisible();
+  await expect(
+    page.getByText('Tarea sin latitud ni longitud para el detalle.')
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Ubicación' })).toHaveCount(0);
   await expect(page.locator('.ch-map__canvas')).toHaveCount(0);
   await expect(page.locator('.ch-detalle__grid--sin-mapa')).toBeVisible();
